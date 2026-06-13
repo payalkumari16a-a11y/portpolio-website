@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MediFind — Hospital & Appointment Portal</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --teal: #0a7c6e;
+    --teal-light: #12a696;
+    --teal-pale: #e6f5f3;
+    --coral: #e8533a;
+    --cream: #faf8f4;
+    --dark: #1a1f2e;
+    --mid: #4a5568;
+    --border: #e2e8f0;
+    --white: #ffffff;
+    --gold: #c9a84c;
+    --shadow: 0 4px 24px rgba(10,124,110,0.1);
+    --shadow-lg: 0 12px 48px rgba(10,124,110,0.18);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--cream);
+    color: var(--dark);
+    min-height: 100vh;
+  }
+
+  /* ===== NAV ===== */
+  nav {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 64px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  }
+
+  .logo {
+    font-family: 'DM Serif Display', serif;
+    font-size: 1.6rem;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .logo span { color: var(--coral); }
+
+  .nav-links {
+    display: flex;
+    align-items: center;
+    gap: 1.5rem;
+    list-style: none;
+  }
+  .nav-links a {
+    text-decoration: none;
+    color: var(--mid);
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: color 0.2s;
+  }
+  .nav-links a:hover { color: var(--teal); }
+  .nav-links a.active { color: var(--teal); border-bottom: 2px solid var(--teal); padding-bottom: 2px; }
+
+  .nav-ctas { display: flex; gap: 10px; }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 20px;
+    border-radius: 8px;
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 500;
+    font-size: 0.88rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+    text-decoration: none;
+  }
+  .btn-ghost { background: transparent; border: 1.5px solid var(--border); color: var(--mid); }
+  .btn-ghost:hover { border-color: var(--teal); color: var(--teal); }
+  .btn-primary { background: var(--teal); color: white; }
+  .btn-primary:hover { background: var(--teal-light); transform: translateY(-1px); box-shadow: var(--shadow); }
+  .btn-coral { background: var(--coral); color: white; }
+  .btn-coral:hover { background: #d44430; transform: translateY(-1px); }
+  .btn-outline-teal { background: transparent; border: 1.5px solid var(--teal); color: var(--teal); }
+  .btn-outline-teal:hover { background: var(--teal); color: white; }
+  .btn-sm { padding: 6px 14px; font-size: 0.82rem; }
+  .btn-lg { padding: 14px 32px; font-size: 1rem; }
+
+  /* ===== PAGES ===== */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+
+  /* ===== HERO ===== */
+  .hero {
+    background: linear-gradient(135deg, var(--teal) 0%, #0d5c52 60%, var(--dark) 100%);
+    color: white;
+    padding: 5rem 2rem 4rem;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+  .hero::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.04'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+  .hero-content { position: relative; max-width: 700px; margin: 0 auto; }
+  .hero h1 {
+    font-family: 'DM Serif Display', serif;
+    font-size: clamp(2.2rem, 5vw, 3.5rem);
+    line-height: 1.15;
+    margin-bottom: 1rem;
+  }
+  .hero h1 em { font-style: italic; color: #7ee8d8; }
+  .hero p { font-size: 1.1rem; opacity: 0.85; margin-bottom: 2.5rem; line-height: 1.6; }
+
+  .search-bar {
+    background: white;
+    border-radius: 16px;
+    padding: 8px;
+    display: flex;
+    gap: 8px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.2);
+    max-width: 680px;
+    margin: 0 auto;
+  }
+  .search-bar input, .search-bar select {
+    border: none;
+    outline: none;
+    flex: 1;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--dark);
+    background: transparent;
+  }
+  .search-bar select { flex: 0 0 160px; cursor: pointer; }
+  .search-bar .divider { width: 1px; background: var(--border); margin: 6px 0; }
+
+  .hero-stats {
+    display: flex;
+    justify-content: center;
+    gap: 3rem;
+    margin-top: 3rem;
+  }
+  .stat { text-align: center; }
+  .stat .num { font-family: 'DM Serif Display', serif; font-size: 2rem; color: #7ee8d8; }
+  .stat .label { font-size: 0.82rem; opacity: 0.7; margin-top: 2px; }
+
+  /* ===== SECTION ===== */
+  .section { padding: 3.5rem 2rem; max-width: 1200px; margin: 0 auto; }
+  .section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 2rem; }
+  .section-title { font-family: 'DM Serif Display', serif; font-size: 1.8rem; color: var(--dark); }
+  .section-sub { color: var(--mid); font-size: 0.9rem; margin-top: 4px; }
+
+  /* ===== FILTERS ===== */
+  .filter-bar {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1.2rem 1.5rem;
+    display: flex;
+    gap: 1rem;
+    flex-wrap: wrap;
+    align-items: center;
+    margin-bottom: 1.5rem;
+    box-shadow: var(--shadow);
+  }
+  .filter-bar label { font-size: 0.82rem; font-weight: 600; color: var(--mid); display: block; margin-bottom: 4px; }
+  .filter-bar select, .filter-bar input[type=range] {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.85rem;
+    color: var(--dark);
+    background: var(--cream);
+    outline: none;
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+  .filter-bar select:focus { border-color: var(--teal); }
+  .filter-group { display: flex; flex-direction: column; }
+  .range-val { font-size: 0.82rem; color: var(--teal); font-weight: 600; margin-top: 3px; }
+  .filter-chips { display: flex; gap: 8px; flex-wrap: wrap; }
+  .chip {
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    border: 1.5px solid var(--border);
+    background: white;
+    color: var(--mid);
+    transition: all 0.2s;
+  }
+  .chip:hover, .chip.active { background: var(--teal); color: white; border-color: var(--teal); }
+
+  /* ===== HOSPITAL CARDS ===== */
+  .hospital-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1.5rem;
+  }
+
+  .hospital-card {
+    background: var(--white);
+    border-radius: 16px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    box-shadow: var(--shadow);
+    transition: all 0.3s;
+    cursor: pointer;
+  }
+  .hospital-card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); border-color: var(--teal-light); }
+
+  .card-img {
+    height: 160px;
+    background: linear-gradient(135deg, var(--teal) 0%, #0d9b8a 100%);
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 4rem;
+  }
+  .card-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255,255,255,0.95);
+    border-radius: 20px;
+    padding: 4px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+  .badge-open { color: #16a34a; }
+  .badge-closed { color: var(--coral); }
+
+  .card-body { padding: 1.2rem; }
+  .card-body h3 { font-family: 'DM Serif Display', serif; font-size: 1.15rem; margin-bottom: 6px; }
+  .card-meta { display: flex; gap: 1rem; font-size: 0.8rem; color: var(--mid); margin-bottom: 10px; flex-wrap: wrap; }
+  .card-meta span { display: flex; align-items: center; gap: 4px; }
+  
+  .rating { display: flex; align-items: center; gap: 4px; }
+  .stars { color: var(--gold); font-size: 0.85rem; }
+  .rating-num { font-weight: 600; color: var(--dark); font-size: 0.85rem; }
+
+  .specialties {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 12px;
+  }
+  .spec-tag {
+    background: var(--teal-pale);
+    color: var(--teal);
+    padding: 3px 10px;
+    border-radius: 4px;
+    font-size: 0.74rem;
+    font-weight: 500;
+  }
+
+  .card-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .price-range { font-size: 0.82rem; color: var(--mid); }
+  .price-range strong { color: var(--dark); }
+  .distance { font-size: 0.78rem; color: var(--mid); background: var(--cream); padding: 3px 10px; border-radius: 20px; }
+
+  /* ===== MODAL ===== */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.5);
+    z-index: 200;
+    align-items: center;
+    justify-content: center;
+    padding: 1rem;
+    backdrop-filter: blur(4px);
+  }
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: white;
+    border-radius: 20px;
+    width: 100%;
+    max-width: 680px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 24px 80px rgba(0,0,0,0.3);
+    animation: modalIn 0.3s ease;
+  }
+  @keyframes modalIn { from { opacity: 0; transform: scale(0.95) translateY(10px); } to { opacity: 1; transform: scale(1) translateY(0); } }
+
+  .modal-header {
+    padding: 1.5rem 1.5rem 1rem;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    position: sticky;
+    top: 0;
+    background: white;
+    z-index: 1;
+    border-radius: 20px 20px 0 0;
+  }
+  .modal-close {
+    background: var(--cream);
+    border: none;
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.2s;
+  }
+  .modal-close:hover { background: var(--border); }
+  .modal-body { padding: 1.5rem; }
+
+  /* ===== APPOINTMENT BOOKING ===== */
+  .doctor-list { display: flex; flex-direction: column; gap: 12px; margin-bottom: 1.5rem; }
+  .doctor-card {
+    border: 1.5px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem;
+    display: flex;
+    gap: 1rem;
+    align-items: center;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .doctor-card:hover, .doctor-card.selected { border-color: var(--teal); background: var(--teal-pale); }
+  .doctor-avatar {
+    width: 56px;
+    height: 56px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--teal), var(--teal-light));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    flex-shrink: 0;
+  }
+  .doctor-info h4 { font-weight: 600; font-size: 0.95rem; }
+  .doctor-info .spec { font-size: 0.8rem; color: var(--teal); font-weight: 500; }
+  .doctor-info .avail { font-size: 0.78rem; color: var(--mid); margin-top: 2px; }
+  .doctor-fee { margin-left: auto; text-align: right; }
+  .doctor-fee .fee { font-weight: 700; color: var(--teal); font-size: 1rem; }
+  .doctor-fee .exp { font-size: 0.75rem; color: var(--mid); }
+
+  .date-slots { margin-bottom: 1.5rem; }
+  .date-slots h4 { font-weight: 600; margin-bottom: 10px; font-size: 0.9rem; }
+  .date-grid { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+  .date-slot {
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 8px 14px;
+    text-align: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: all 0.2s;
+    min-width: 70px;
+  }
+  .date-slot .day { font-size: 0.72rem; color: var(--mid); font-weight: 500; }
+  .date-slot .num { font-weight: 700; font-size: 1.1rem; color: var(--dark); }
+  .date-slot:hover, .date-slot.active { border-color: var(--teal); background: var(--teal); color: white; }
+  .date-slot.active .day, .date-slot.active .num { color: white; }
+
+  .time-grid { display: flex; flex-wrap: wrap; gap: 8px; }
+  .time-slot {
+    border: 1.5px solid var(--border);
+    border-radius: 8px;
+    padding: 7px 16px;
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 500;
+  }
+  .time-slot:hover, .time-slot.active { border-color: var(--teal); background: var(--teal); color: white; }
+  .time-slot.unavail { opacity: 0.4; cursor: not-allowed; background: var(--cream); }
+
+  .form-group { margin-bottom: 1rem; }
+  .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: var(--mid); }
+  .form-group input, .form-group select, .form-group textarea {
+    width: 100%;
+    border: 1.5px solid var(--border);
+    border-radius: 10px;
+    padding: 10px 14px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--dark);
+    background: var(--cream);
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+    border-color: var(--teal);
+    box-shadow: 0 0 0 3px rgba(10,124,110,0.1);
+    background: white;
+  }
+  .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+
+  /* ===== AUTH PAGES ===== */
+  .auth-container {
+    max-width: 480px;
+    margin: 3rem auto;
+    padding: 0 1.5rem;
+  }
+  .auth-card {
+    background: white;
+    border-radius: 20px;
+    padding: 2.5rem;
+    box-shadow: var(--shadow-lg);
+    border: 1px solid var(--border);
+  }
+  .auth-card h2 { font-family: 'DM Serif Display', serif; font-size: 1.8rem; margin-bottom: 6px; }
+  .auth-card .sub { color: var(--mid); font-size: 0.9rem; margin-bottom: 2rem; }
+  .auth-tabs {
+    display: flex;
+    background: var(--cream);
+    border-radius: 10px;
+    padding: 4px;
+    margin-bottom: 1.5rem;
+    gap: 4px;
+  }
+  .auth-tab {
+    flex: 1;
+    padding: 8px;
+    text-align: center;
+    font-size: 0.85rem;
+    font-weight: 500;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: all 0.2s;
+    border: none;
+    background: transparent;
+    color: var(--mid);
+  }
+  .auth-tab.active { background: white; color: var(--teal); box-shadow: 0 2px 8px rgba(0,0,0,0.08); }
+  .auth-divider { text-align: center; position: relative; margin: 1.5rem 0; }
+  .auth-divider::before { content: ''; position: absolute; top: 50%; left: 0; right: 0; height: 1px; background: var(--border); }
+  .auth-divider span { background: white; padding: 0 12px; font-size: 0.8rem; color: var(--mid); position: relative; }
+
+  /* ===== DOCTOR REG ===== */
+  .doc-reg-container { max-width: 680px; margin: 2rem auto; padding: 0 1.5rem; }
+  .doc-reg-card { background: white; border-radius: 20px; padding: 2.5rem; box-shadow: var(--shadow); border: 1px solid var(--border); }
+  .progress-bar { display: flex; gap: 0; margin-bottom: 2rem; }
+  .progress-step {
+    flex: 1;
+    text-align: center;
+    position: relative;
+  }
+  .progress-step::after { content: ''; position: absolute; top: 16px; left: 50%; width: 100%; height: 2px; background: var(--border); z-index: 0; }
+  .progress-step:last-child::after { display: none; }
+  .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+    font-weight: 700;
+    margin: 0 auto 6px;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .step-circle.done { background: var(--teal); color: white; }
+  .step-circle.current { background: var(--teal); color: white; box-shadow: 0 0 0 4px rgba(10,124,110,0.2); }
+  .step-label { font-size: 0.72rem; color: var(--mid); }
+
+  /* ===== MAP SECTION ===== */
+  .map-placeholder {
+    background: linear-gradient(135deg, #e6f5f3, #d0ede9);
+    border: 2px dashed var(--teal-light);
+    border-radius: 16px;
+    height: 280px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    color: var(--teal);
+    margin-bottom: 1.5rem;
+    position: relative;
+    overflow: hidden;
+  }
+  .map-pins { position: absolute; inset: 0; }
+  .pin {
+    position: absolute;
+    font-size: 1.8rem;
+    animation: bounce 2s infinite;
+    cursor: pointer;
+  }
+  @keyframes bounce { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+  .map-label { font-size: 1rem; font-weight: 600; margin-top: 60px; }
+  .map-sub { font-size: 0.82rem; opacity: 0.7; }
+
+  /* ===== SUCCESS ===== */
+  .success-banner {
+    background: linear-gradient(135deg, #16a34a, #15803d);
+    color: white;
+    border-radius: 14px;
+    padding: 1.5rem;
+    text-align: center;
+    display: none;
+  }
+  .success-banner.show { display: block; animation: fadeIn 0.4s ease; }
+  .success-banner .checkmark { font-size: 2.5rem; margin-bottom: 8px; }
+  .success-banner h3 { font-family: 'DM Serif Display', serif; font-size: 1.4rem; margin-bottom: 4px; }
+
+  /* ===== RESPONSIVE ===== */
+  @media (max-width: 640px) {
+    .hospital-grid { grid-template-columns: 1fr; }
+    .form-row { grid-template-columns: 1fr; }
+    .hero-stats { gap: 1.5rem; }
+    .search-bar { flex-direction: column; }
+    .search-bar .divider { display: none; }
+    nav { padding: 0 1rem; }
+    .nav-links { display: none; }
+  }
+
+  /* ===== UTILITY ===== */
+  .text-teal { color: var(--teal); }
+  .text-coral { color: var(--coral); }
+  .mt-1 { margin-top: 8px; }
+  .mt-2 { margin-top: 16px; }
+  .mb-1 { margin-bottom: 8px; }
+  .flex { display: flex; }
+  .items-center { align-items: center; }
+  .gap-1 { gap: 8px; }
+  .font-bold { font-weight: 700; }
+  .section-info { background: var(--teal-pale); border-left: 4px solid var(--teal); border-radius: 0 8px 8px 0; padding: 10px 14px; font-size: 0.85rem; color: var(--teal); margin-bottom: 1rem; }
+  
+  .toast {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    background: var(--dark);
+    color: white;
+    padding: 14px 22px;
+    border-radius: 12px;
+    font-size: 0.88rem;
+    z-index: 999;
+    box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+    display: none;
+    animation: fadeIn 0.3s ease;
+  }
+  .toast.show { display: block; }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="logo">🏥 Medi<span>Find</span></div>
+  <ul class="nav-links">
+    <li><a href="#" class="active" onclick="showPage('home')">Home</a></li>
+    <li><a href="#" onclick="showPage('hospitals')">Find Hospitals</a></li>
+    <li><a href="#" onclick="showPage('appointments')">My Appointments</a></li>
+    <li><a href="#" onclick="showPage('doctor-reg')">Join as Doctor</a></li>
+  </ul>
+  <div class="nav-ctas">
+    <button class="btn btn-ghost" onclick="showPage('login')">Sign In</button>
+    <button class="btn btn-primary" onclick="showPage('login')">Get Started</button>
+  </div>
+</nav>
+
+<!-- =================== PAGE: HOME =================== -->
+<div class="page active" id="page-home">
+  <!-- Hero -->
+  <div class="hero">
+    <div class="hero-content">
+      <h1>Find the <em>Right Care</em>,<br>Right When You Need It</h1>
+      <p>Search nearby hospitals, compare specialists, and book appointments instantly — all in one place.</p>
+      <div class="search-bar">
+        <input type="text" id="heroSearch" placeholder="🔍  Search hospitals, doctors, specialties...">
+        <div class="divider"></div>
+        <select id="heroLocation">
+          <option>📍 Current Location</option>
+          <option>New York, NY</option>
+          <option>Los Angeles, CA</option>
+          <option>Chicago, IL</option>
+          <option>Houston, TX</option>
+        </select>
+        <button class="btn btn-primary" onclick="searchAndGo()">Search</button>
+      </div>
+    </div>
+    <div class="hero-stats">
+      <div class="stat"><div class="num">2,400+</div><div class="label">Hospitals Listed</div></div>
+      <div class="stat"><div class="num">18k+</div><div class="label">Doctors Available</div></div>
+      <div class="stat"><div class="num">4.8★</div><div class="label">Average Rating</div></div>
+      <div class="stat"><div class="num">98%</div><div class="label">Booking Success</div></div>
+    </div>
+  </div>
+
+  <!-- Specialties -->
+  <div class="section">
+    <div class="section-header">
+      <div>
+        <div class="section-title">Browse by Specialty</div>
+        <div class="section-sub">Find experts in your area of need</div>
+      </div>
+    </div>
+    <div class="filter-chips">
+      <div class="chip active" onclick="filterSpecialty(this, 'all')">All Specialties</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Cardiology')">❤️ Cardiology</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Orthopedics')">🦴 Orthopedics</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Neurology')">🧠 Neurology</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Pediatrics')">👶 Pediatrics</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Oncology')">🔬 Oncology</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Dermatology')">🩺 Dermatology</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Emergency')">🚑 Emergency</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Gynecology')">👩 Gynecology</div>
+      <div class="chip" onclick="filterSpecialty(this, 'Ophthalmology')">👁️ Ophthalmology</div>
+    </div>
+
+    <!-- Map -->
+    <div style="margin-top:2rem;">
+      <div class="map-placeholder">
+        <div class="map-pins">
+          <div class="pin" style="top:30%;left:20%" title="City General Hospital" onclick="openHospitalModal(0)">📍</div>
+          <div class="pin" style="top:50%;left:55%;animation-delay:0.4s" title="Metro Medical Center" onclick="openHospitalModal(1)">📍</div>
+          <div class="pin" style="top:25%;left:70%;animation-delay:0.8s" title="Sunrise Health Clinic" onclick="openHospitalModal(2)">📍</div>
+          <div class="pin" style="top:65%;left:35%;animation-delay:1.2s" title="Downtown Children's Hospital" onclick="openHospitalModal(3)">📍</div>
+          <div class="pin" style="top:70%;left:75%;animation-delay:0.6s" title="Advanced Care Hospital" onclick="openHospitalModal(4)">📍</div>
+        </div>
+        <div style="font-size:3rem">🗺️</div>
+        <div class="map-label">Interactive Hospital Map</div>
+        <div class="map-sub">Click pins to explore nearby hospitals</div>
+      </div>
+    </div>
+
+    <!-- Featured Hospitals -->
+    <div class="section-header" style="margin-top:1rem;">
+      <div>
+        <div class="section-title">Nearby Hospitals</div>
+        <div class="section-sub">Based on your location</div>
+      </div>
+      <button class="btn btn-outline-teal btn-sm" onclick="showPage('hospitals')">View All →</button>
+    </div>
+    <div class="hospital-grid" id="homeHospitalGrid"></div>
+  </div>
+</div>
+
+<!-- =================== PAGE: HOSPITALS =================== -->
+<div class="page" id="page-hospitals">
+  <div class="section">
+    <div class="section-title" style="margin-bottom:0.5rem">Find Hospitals</div>
+    <div class="section-sub" style="margin-bottom:1.5rem">Showing results near your location</div>
+
+    <div class="filter-bar">
+      <div class="filter-group">
+        <label>Specialty</label>
+        <select id="filterSpecialty" onchange="applyFilters()">
+          <option value="all">All Specialties</option>
+          <option>Cardiology</option>
+          <option>Orthopedics</option>
+          <option>Neurology</option>
+          <option>Pediatrics</option>
+          <option>Oncology</option>
+          <option>Dermatology</option>
+          <option>Emergency</option>
+          <option>Gynecology</option>
+          <option>Ophthalmology</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Availability</label>
+        <select id="filterAvail" onchange="applyFilters()">
+          <option value="all">Any Time</option>
+          <option value="open">Open Now</option>
+          <option value="today">Available Today</option>
+          <option value="week">This Week</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Min Rating</label>
+        <select id="filterRating" onchange="applyFilters()">
+          <option value="0">Any Rating</option>
+          <option value="3">3★ & above</option>
+          <option value="4">4★ & above</option>
+          <option value="4.5">4.5★ & above</option>
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Budget (Consult Fee): $<span id="budgetVal">500</span></label>
+        <input type="range" id="filterBudget" min="50" max="1000" value="500" step="50" oninput="updateBudget(this.value); applyFilters()">
+      </div>
+      <div class="filter-group">
+        <label>Sort By</label>
+        <select id="filterSort" onchange="applyFilters()">
+          <option value="distance">Distance</option>
+          <option value="rating">Rating</option>
+          <option value="price-low">Price: Low to High</option>
+          <option value="price-high">Price: High to Low</option>
+        </select>
+      </div>
+      <button class="btn btn-ghost btn-sm" onclick="resetFilters()">Reset</button>
+    </div>
+
+    <div class="section-info" id="filterInfo">Showing all 8 hospitals</div>
+    <div class="hospital-grid" id="allHospitalGrid"></div>
+  </div>
+</div>
+
+<!-- =================== PAGE: MY APPOINTMENTS =================== -->
+<div class="page" id="page-appointments">
+  <div class="section" style="max-width:700px">
+    <div class="section-title">My Appointments</div>
+    <div class="section-sub" style="margin-bottom:1.5rem">Manage and track your bookings</div>
+    <div class="section-info">Sign in to view your appointments. <a href="#" onclick="showPage('login')" style="color:var(--teal);font-weight:600">Sign In →</a></div>
+    <div style="text-align:center;padding:3rem;color:var(--mid);">
+      <div style="font-size:4rem;margin-bottom:1rem">📋</div>
+      <div style="font-weight:600;font-size:1.1rem">No appointments yet</div>
+      <div style="font-size:0.9rem;margin-top:6px;margin-bottom:1.5rem">Search hospitals and book your first appointment</div>
+      <button class="btn btn-primary" onclick="showPage('hospitals')">Find a Hospital</button>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: LOGIN =================== -->
+<div class="page" id="page-login">
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Welcome Back 👋</h2>
+      <p class="sub">Sign in to manage your appointments and health records.</p>
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchAuth(this,'patient')">Patient</button>
+        <button class="auth-tab" onclick="switchAuth(this,'doctor')">Doctor</button>
+        <button class="auth-tab" onclick="switchAuth(this,'hospital')">Hospital Admin</button>
+      </div>
+      <div id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" placeholder="you@example.com">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="fakeLogin()">Sign In</button>
+        <div class="auth-divider"><span>or continue with</span></div>
+        <div style="display:flex;gap:10px">
+          <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="showToast('Google sign-in coming soon!')">🔵 Google</button>
+          <button class="btn btn-ghost" style="flex:1;justify-content:center" onclick="showToast('Apple sign-in coming soon!')">🍎 Apple</button>
+        </div>
+        <p style="text-align:center;margin-top:1.2rem;font-size:0.85rem;color:var(--mid)">
+          Don't have an account? <a href="#" style="color:var(--teal);font-weight:600" onclick="showPage('register')">Sign Up</a>
+        </p>
+        <p style="text-align:center;margin-top:6px;font-size:0.85rem">
+          Are you a doctor? <a href="#" style="color:var(--teal);font-weight:600" onclick="showPage('doctor-reg')">Register Here →</a>
+        </p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: REGISTER =================== -->
+<div class="page" id="page-register">
+  <div class="auth-container">
+    <div class="auth-card">
+      <h2>Create Account 🌟</h2>
+      <p class="sub">Join thousands of patients managing their healthcare smarter.</p>
+      <div class="form-row">
+        <div class="form-group">
+          <label>First Name</label>
+          <input type="text" placeholder="John">
+        </div>
+        <div class="form-group">
+          <label>Last Name</label>
+          <input type="text" placeholder="Doe">
+        </div>
+      </div>
+      <div class="form-group">
+        <label>Email Address</label>
+        <input type="email" placeholder="you@example.com">
+      </div>
+      <div class="form-group">
+        <label>Phone Number</label>
+        <input type="tel" placeholder="+1 (555) 000-0000">
+      </div>
+      <div class="form-group">
+        <label>Date of Birth</label>
+        <input type="date">
+      </div>
+      <div class="form-group">
+        <label>Blood Group</label>
+        <select>
+          <option>Select blood group</option>
+          <option>A+</option><option>A-</option><option>B+</option><option>B-</option>
+          <option>O+</option><option>O-</option><option>AB+</option><option>AB-</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label>Password</label>
+        <input type="password" placeholder="Min. 8 characters">
+      </div>
+      <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="showToast('Account created! Welcome to MediFind 🎉')">Create Account</button>
+      <p style="text-align:center;margin-top:1rem;font-size:0.85rem;color:var(--mid)">
+        Already have an account? <a href="#" style="color:var(--teal);font-weight:600" onclick="showPage('login')">Sign In</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- =================== PAGE: DOCTOR REGISTRATION =================== -->
+<div class="page" id="page-doctor-reg">
+  <div class="doc-reg-container">
+    <div class="doc-reg-card">
+      <h2 style="font-family:'DM Serif Display',serif;font-size:1.8rem;margin-bottom:6px">Doctor Registration 🩺</h2>
+      <p style="color:var(--mid);font-size:0.9rem;margin-bottom:2rem">Join our network of verified medical professionals</p>
+
+      <div class="progress-bar" id="regProgress">
+        <div class="progress-step">
+          <div class="step-circle current" id="step1-circle">1</div>
+          <div class="step-label">Personal</div>
+        </div>
+        <div class="progress-step">
+          <div class="step-circle" id="step2-circle">2</div>
+          <div class="step-label">Professional</div>
+        </div>
+        <div class="progress-step">
+          <div class="step-circle" id="step3-circle">3</div>
+          <div class="step-label">Schedule</div>
+        </div>
+        <div class="progress-step">
+          <div class="step-circle" id="step4-circle">4</div>
+          <div class="step-label">Verification</div>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div id="regStep1">
+        <h3 style="font-weight:600;margin-bottom:1.2rem">Personal Information</h3>
+        <div class="form-row">
+          <div class="form-group"><label>First Name</label><input type="text" placeholder="Dr. First Name"></div>
+          <div class="form-group"><label>Last Name</label><input type="text" placeholder="Last Name"></div>
+        </div>
+        <div class="form-group"><label>Email Address</label><input type="email" placeholder="doctor@hospital.com"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Phone</label><input type="tel" placeholder="+1 (555) 000-0000"></div>
+          <div class="form-group"><label>Gender</label>
+            <select><option>Select</option><option>Male</option><option>Female</option><option>Other</option></select>
+          </div>
+        </div>
+        <div class="form-group"><label>Profile Photo URL</label><input type="url" placeholder="https://..."></div>
+        <div style="display:flex;justify-content:flex-end;margin-top:1rem">
+          <button class="btn btn-primary" onclick="regNext(2)">Next: Professional Info →</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div id="regStep2" style="display:none">
+        <h3 style="font-weight:600;margin-bottom:1.2rem">Professional Information</h3>
+        <div class="form-group"><label>Medical License Number</label><input type="text" placeholder="ML-XXXXXX"></div>
+        <div class="form-group"><label>Primary Specialty</label>
+          <select>
+            <option>Select specialty</option>
+            <option>Cardiology</option><option>Orthopedics</option><option>Neurology</option>
+            <option>Pediatrics</option><option>Oncology</option><option>Dermatology</option>
+            <option>Emergency Medicine</option><option>Gynecology</option><option>Ophthalmology</option>
+            <option>General Medicine</option>
+          </select>
+        </div>
+        <div class="form-group"><label>Sub-specialties (optional)</label><input type="text" placeholder="e.g. Interventional Cardiology, Sports Medicine"></div>
+        <div class="form-row">
+          <div class="form-group"><label>Years of Experience</label><input type="number" placeholder="e.g. 10" min="0"></div>
+          <div class="form-group"><label>Consultation Fee ($)</label><input type="number" placeholder="e.g. 150" min="0"></div>
+        </div>
+        <div class="form-group"><label>Hospital / Clinic Affiliation</label><input type="text" placeholder="Current hospital name"></div>
+        <div class="form-group"><label>Medical School</label><input type="text" placeholder="Where did you graduate?"></div>
+        <div class="form-group"><label>Bio (shown to patients)</label>
+          <textarea rows="3" placeholder="Brief description of your expertise and approach to care..."></textarea>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:1rem">
+          <button class="btn btn-ghost" onclick="regNext(1)">← Back</button>
+          <button class="btn btn-primary" onclick="regNext(3)">Next: Set Schedule →</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div id="regStep3" style="display:none">
+        <h3 style="font-weight:600;margin-bottom:1.2rem">Availability & Schedule</h3>
+        <p style="font-size:0.85rem;color:var(--mid);margin-bottom:1rem">Select the days and hours you are available for appointments.</p>
+        <div style="display:flex;flex-direction:column;gap:10px;margin-bottom:1.5rem">
+          <div id="schedDays"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Morning Start Time</label><input type="time" value="09:00"></div>
+          <div class="form-group"><label>Morning End Time</label><input type="time" value="13:00"></div>
+        </div>
+        <div class="form-row">
+          <div class="form-group"><label>Afternoon Start Time</label><input type="time" value="15:00"></div>
+          <div class="form-group"><label>Afternoon End Time</label><input type="time" value="19:00"></div>
+        </div>
+        <div class="form-group"><label>Appointment Duration (minutes)</label>
+          <select><option>15</option><option>30</option><option selected>45</option><option>60</option></select>
+        </div>
+        <div style="display:flex;justify-content:space-between;margin-top:1rem">
+          <button class="btn btn-ghost" onclick="regNext(2)">← Back</button>
+          <button class="btn btn-primary" onclick="regNext(4)">Next: Upload Docs →</button>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div id="regStep4" style="display:none">
+        <h3 style="font-weight:600;margin-bottom:1.2rem">Verification Documents</h3>
+        <p style="font-size:0.85rem;color:var(--mid);margin-bottom:1.5rem">Upload your credentials for verification. We review within 2-3 business days.</p>
+        <div class="form-group"><label>Medical Degree Certificate</label>
+          <input type="file" accept=".pdf,.jpg,.png">
+        </div>
+        <div class="form-group"><label>Medical License</label>
+          <input type="file" accept=".pdf,.jpg,.png">
+        </div>
+        <div class="form-group"><label>Government-issued ID</label>
+          <input type="file" accept=".pdf,.jpg,.png">
+        </div>
+        <div class="form-group"><label>Hospital Affiliation Letter</label>
+          <input type="file" accept=".pdf,.jpg,.png">
+        </div>
+        <div style="background:var(--teal-pale);border-radius:10px;padding:12px;font-size:0.82rem;color:var(--teal);margin-bottom:1.5rem">
+          🔒 Your documents are encrypted and stored securely. They will only be used for verification purposes.
+        </div>
+        <div style="display:flex;justify-content:space-between">
+          <button class="btn btn-ghost" onclick="regNext(3)">← Back</button>
+          <button class="btn btn-coral" onclick="submitDoctorReg()">Submit Application ✓</button>
+        </div>
+      </div>
+
+      <div class="success-banner" id="regSuccess">
+        <div class="checkmark">✅</div>
+        <h3>Application Submitted!</h3>
+        <p style="font-size:0.9rem;opacity:0.9;margin-top:4px">We'll review your credentials and get back to you within 2-3 business days.</p>
+        <button class="btn btn-ghost" style="margin-top:1rem;background:rgba(255,255,255,0.2);color:white;border-color:rgba(255,255,255,0.4)" onclick="showPage('home')">Back to Home</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- =================== HOSPITAL DETAIL MODAL =================== -->
+<div class="modal-overlay" id="hospitalModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 style="font-family:'DM Serif Display',serif" id="modalHospitalName">Hospital Name</h2>
+        <div id="modalHospitalMeta" style="font-size:0.82rem;color:var(--mid);margin-top:4px"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('hospitalModal')">✕</button>
+    </div>
+    <div class="modal-body" id="modalHospitalBody"></div>
+  </div>
+</div>
+
+<!-- =================== APPOINTMENT MODAL =================== -->
+<div class="modal-overlay" id="appointmentModal">
+  <div class="modal">
+    <div class="modal-header">
+      <div>
+        <h2 style="font-family:'DM Serif Display',serif">Book Appointment</h2>
+        <div id="apptHospitalName" style="font-size:0.82rem;color:var(--mid);margin-top:2px"></div>
+      </div>
+      <button class="modal-close" onclick="closeModal('appointmentModal')">✕</button>
+    </div>
+    <div class="modal-body">
+      <!-- Doctor selection -->
+      <h4 style="font-weight:600;margin-bottom:10px;font-size:0.9rem">1. Select a Doctor</h4>
+      <div class="doctor-list" id="doctorList"></div>
+
+      <!-- Date picker -->
+      <div class="date-slots">
+        <h4>2. Choose Date</h4>
+        <div class="date-grid" id="dateGrid"></div>
+      </div>
+
+      <!-- Time slots -->
+      <div style="margin-bottom:1.5rem">
+        <h4 style="font-weight:600;margin-bottom:10px;font-size:0.9rem">3. Choose Time Slot</h4>
+        <div class="time-grid" id="timeGrid"></div>
+      </div>
+
+      <!-- Patient info -->
+      <h4 style="font-weight:600;margin-bottom:12px;font-size:0.9rem">4. Patient Information</h4>
+      <div class="form-row">
+        <div class="form-group"><label>Full Name</label><input type="text" placeholder="Your name" id="patientName"></div>
+        <div class="form-group"><label>Age</label><input type="number" placeholder="Age" min="0" max="120"></div>
+      </div>
+      <div class="form-row">
+        <div class="form-group"><label>Phone</label><input type="tel" placeholder="+1 (555) 000-0000"></div>
+        <div class="form-group"><label>Insurance Provider</label><input type="text" placeholder="e.g. BlueCross"></div>
+      </div>
+      <div class="form-group"><label>Reason for Visit</label>
+        <textarea rows="2" placeholder="Brief description of your symptoms or reason for appointment..."></textarea>
+      </div>
+
+      <div id="bookingSuccess" class="success-banner">
+        <div class="checkmark">🎉</div>
+        <h3>Appointment Confirmed!</h3>
+        <p style="font-size:0.9rem;opacity:0.9;margin-top:4px">A confirmation will be sent to your email and phone.</p>
+        <button class="btn" style="margin-top:1rem;background:rgba(255,255,255,0.2);color:white;border:1px solid rgba(255,255,255,0.4)" onclick="closeModal('appointmentModal')">Done</button>
+      </div>
+
+      <div id="bookingForm">
+        <button class="btn btn-coral btn-lg" style="width:100%;justify-content:center;margin-top:0.5rem" onclick="confirmBooking()">Confirm Appointment →</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ===== DATA =====
+const hospitals = [
+  {
+    name: "City General Hospital",
+    emoji: "🏥",
+    status: "open",
+    rating: 4.8,
+    reviews: 1243,
+    distance: "0.8 km",
+    address: "123 Health Ave, Downtown",
+    specialties: ["Cardiology","Emergency","Neurology","Orthopedics"],
+    minFee: 120,
+    maxFee: 350,
+    beds: 450,
+    established: 1978,
+    phone: "+1 (555) 123-4567",
+    desc: "A premier multi-specialty hospital with state-of-the-art facilities and a team of nationally recognized physicians.",
+    doctors: [
+      { name: "Dr. Sarah Mitchell", spec: "Cardiology", exp: "15 yrs", fee: 250, avail: "Mon, Wed, Fri", emoji: "👩‍⚕️" },
+      { name: "Dr. James Patel", spec: "Neurology", exp: "12 yrs", fee: 220, avail: "Tue, Thu, Sat", emoji: "👨‍⚕️" },
+      { name: "Dr. Emily Chen", spec: "Emergency", exp: "8 yrs", fee: 180, avail: "Mon–Fri", emoji: "👩‍⚕️" }
+    ]
+  },
+  {
+    name: "Metro Medical Center",
+    emoji: "🏨",
+    status: "open",
+    rating: 4.6,
+    reviews: 892,
+    distance: "1.4 km",
+    address: "456 Wellness Blvd, Midtown",
+    specialties: ["Pediatrics","Gynecology","Oncology","Dermatology"],
+    minFee: 100,
+    maxFee: 280,
+    beds: 320,
+    established: 1994,
+    phone: "+1 (555) 234-5678",
+    desc: "Specializing in women's health and pediatric care with compassionate, family-centered services.",
+    doctors: [
+      { name: "Dr. Lisa Thompson", spec: "Pediatrics", exp: "18 yrs", fee: 160, avail: "Mon–Thu", emoji: "👩‍⚕️" },
+      { name: "Dr. Raj Gupta", spec: "Oncology", exp: "20 yrs", fee: 280, avail: "Mon, Wed, Fri", emoji: "👨‍⚕️" }
+    ]
+  },
+  {
+    name: "Sunrise Health Clinic",
+    emoji: "🌅",
+    status: "open",
+    rating: 4.9,
+    reviews: 567,
+    distance: "2.1 km",
+    address: "789 Sunrise Rd, Eastside",
+    specialties: ["Dermatology","Ophthalmology","Orthopedics"],
+    minFee: 80,
+    maxFee: 200,
+    beds: 120,
+    established: 2005,
+    phone: "+1 (555) 345-6789",
+    desc: "A boutique specialty clinic known for exceptional patient outcomes and personalized care plans.",
+    doctors: [
+      { name: "Dr. Anna Williams", spec: "Dermatology", exp: "10 yrs", fee: 150, avail: "Mon–Fri", emoji: "👩‍⚕️" },
+      { name: "Dr. Kevin Brooks", spec: "Ophthalmology", exp: "14 yrs", fee: 180, avail: "Tue, Thu, Sat", emoji: "👨‍⚕️" }
+    ]
+  },
+  {
+    name: "Downtown Children's Hospital",
+    emoji: "🎪",
+    status: "open",
+    rating: 4.7,
+    reviews: 2104,
+    distance: "3.2 km",
+    address: "101 Kids Lane, South End",
+    specialties: ["Pediatrics","Neurology","Oncology","Emergency"],
+    minFee: 90,
+    maxFee: 300,
+    beds: 280,
+    established: 1965,
+    phone: "+1 (555) 456-7890",
+    desc: "Dedicated exclusively to the health and well-being of children, from newborns to adolescents.",
+    doctors: [
+      { name: "Dr. Maria Santos", spec: "Pediatrics", exp: "22 yrs", fee: 200, avail: "Mon–Fri", emoji: "👩‍⚕️" },
+      { name: "Dr. David Kim", spec: "Neurology", exp: "16 yrs", fee: 260, avail: "Mon, Wed, Fri", emoji: "👨‍⚕️" }
+    ]
+  },
+  {
+    name: "Advanced Care Hospital",
+    emoji: "🔬",
+    status: "open",
+    rating: 4.5,
+    reviews: 734,
+    distance: "4.0 km",
+    address: "202 Tech Blvd, Innovation District",
+    specialties: ["Cardiology","Oncology","Neurology","Orthopedics"],
+    minFee: 150,
+    maxFee: 500,
+    beds: 600,
+    established: 2010,
+    phone: "+1 (555) 567-8901",
+    desc: "Cutting-edge treatments using the latest medical technology, including robotic surgery and AI diagnostics.",
+    doctors: [
+      { name: "Dr. Michael Hart", spec: "Cardiology", exp: "25 yrs", fee: 400, avail: "Mon, Tue, Thu", emoji: "👨‍⚕️" },
+      { name: "Dr. Priya Nair", spec: "Oncology", exp: "15 yrs", fee: 350, avail: "Wed, Fri, Sat", emoji: "👩‍⚕️" }
+    ]
+  },
+  {
+    name: "Harmony Wellness Center",
+    emoji: "🌿",
+    status: "closed",
+    rating: 4.3,
+    reviews: 421,
+    distance: "4.8 km",
+    address: "303 Tranquil St, Uptown",
+    specialties: ["Dermatology","Gynecology","Ophthalmology"],
+    minFee: 70,
+    maxFee: 180,
+    beds: 80,
+    established: 2015,
+    phone: "+1 (555) 678-9012",
+    desc: "An integrative wellness center offering both conventional medicine and holistic health approaches.",
+    doctors: [
+      { name: "Dr. Sophie Laurent", spec: "Dermatology", exp: "8 yrs", fee: 130, avail: "Mon–Fri", emoji: "👩‍⚕️" }
+    ]
+  },
+  {
+    name: "Regional Heart Institute",
+    emoji: "❤️",
+    status: "open",
+    rating: 4.9,
+    reviews: 1876,
+    distance: "5.5 km",
+    address: "404 Cardiac Lane, West District",
+    specialties: ["Cardiology","Emergency","Orthopedics"],
+    minFee: 200,
+    maxFee: 600,
+    beds: 350,
+    established: 1988,
+    phone: "+1 (555) 789-0123",
+    desc: "The region's premier cardiac care center, performing over 3,000 heart procedures annually.",
+    doctors: [
+      { name: "Dr. Robert Chang", spec: "Cardiology", exp: "30 yrs", fee: 500, avail: "Mon, Wed", emoji: "👨‍⚕️" },
+      { name: "Dr. Aisha Brown", spec: "Cardiology", exp: "12 yrs", fee: 280, avail: "Tue, Thu, Fri", emoji: "👩‍⚕️" }
+    ]
+  },
+  {
+    name: "Community Health Hub",
+    emoji: "🏘️",
+    status: "open",
+    rating: 4.2,
+    reviews: 312,
+    distance: "6.2 km",
+    address: "505 Community Dr, Suburbs",
+    specialties: ["Emergency","Pediatrics","Gynecology","Dermatology"],
+    minFee: 50,
+    maxFee: 150,
+    beds: 200,
+    established: 2000,
+    phone: "+1 (555) 890-1234",
+    desc: "Affordable, accessible healthcare for the whole community, with sliding-scale fee options available.",
+    doctors: [
+      { name: "Dr. Tom Rivera", spec: "Emergency", exp: "9 yrs", fee: 100, avail: "Mon–Sat", emoji: "👨‍⚕️" },
+      { name: "Dr. Nina Osei", spec: "Pediatrics", exp: "11 yrs", fee: 90, avail: "Mon–Fri", emoji: "👩‍⚕️" }
+    ]
+  }
+];
+
+let currentHospitalIndex = 0;
+let selectedDoctor = null;
+let selectedDate = null;
+let selectedTime = null;
+
+// ===== PAGE NAV =====
+function showPage(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (page === 'home') renderHomeHospitals();
+  if (page === 'hospitals') renderAllHospitals();
+  if (page === 'doctor-reg') initSchedule();
+  window.scrollTo(0, 0);
+}
+
+// ===== RENDER CARDS =====
+function createHospitalCard(h, idx) {
+  const stars = '★'.repeat(Math.floor(h.rating)) + (h.rating % 1 >= 0.5 ? '½' : '');
+  return `
+    <div class="hospital-card" onclick="openHospitalModal(${idx})">
+      <div class="card-img" style="background:linear-gradient(135deg,${getGradient(idx)})">
+        <span>${h.emoji}</span>
+        <span class="card-badge ${h.status === 'open' ? 'badge-open' : 'badge-closed'}">
+          ${h.status === 'open' ? '● Open' : '● Closed'}
+        </span>
+      </div>
+      <div class="card-body">
+        <h3>${h.name}</h3>
+        <div class="card-meta">
+          <span>📍 ${h.address.split(',')[1]?.trim() || h.address}</span>
+          <span>${h.beds} beds</span>
+          <span>Est. ${h.established}</span>
+        </div>
+        <div class="rating mb-1">
+          <span class="stars">${'★'.repeat(Math.floor(h.rating))}${h.rating % 1 >= 0.5 ? '☆' : ''}</span>
+          <span class="rating-num">${h.rating}</span>
+          <span style="font-size:0.75rem;color:var(--mid)">(${h.reviews.toLocaleString()} reviews)</span>
+        </div>
+        <div class="specialties">
+          ${h.specialties.slice(0,3).map(s => `<span class="spec-tag">${s}</span>`).join('')}
+          ${h.specialties.length > 3 ? `<span class="spec-tag">+${h.specialties.length - 3}</span>` : ''}
+        </div>
+        <div class="card-footer">
+          <div class="price-range">Consult: <strong>$${h.minFee}–$${h.maxFee}</strong></div>
+          <span class="distance">📍 ${h.distance}</span>
+        </div>
+      </div>
+    </div>`;
+}
+
+const gradients = [
+  '#0a7c6e,#0d9b8a','#1a5276,#2980b9','#6c3483,#9b59b6',
+  '#1e8449,#27ae60','#935116,#ca6f1e','#78281f,#c0392b',
+  '#1f618d,#2874a6','#117a65,#1abc9c'
+];
+function getGradient(idx) { return gradients[idx % gradients.length]; }
+
+function renderHomeHospitals() {
+  const grid = document.getElementById('homeHospitalGrid');
+  grid.innerHTML = hospitals.slice(0, 3).map((h, i) => createHospitalCard(h, i)).join('');
+}
+
+function renderAllHospitals(filtered = hospitals) {
+  const grid = document.getElementById('allHospitalGrid');
+  grid.innerHTML = filtered.map((h, i) => {
+    const origIdx = hospitals.indexOf(h);
+    return createHospitalCard(h, origIdx);
+  }).join('');
+  document.getElementById('filterInfo').textContent = `Showing ${filtered.length} of ${hospitals.length} hospitals`;
+}
+
+// ===== FILTERS =====
+let activeSpecialty = 'all';
+
+function filterSpecialty(el, spec) {
+  document.querySelectorAll('.filter-chips .chip').forEach(c => c.classList.remove('active'));
+  el.classList.add('active');
+  activeSpecialty = spec;
+  showPage('hospitals');
+  if (spec !== 'all') {
+    document.getElementById('filterSpecialty').value = spec;
+  }
+  applyFilters();
+}
+
+function applyFilters() {
+  const spec = document.getElementById('filterSpecialty').value;
+  const avail = document.getElementById('filterAvail').value;
+  const minRating = parseFloat(document.getElementById('filterRating').value);
+  const budget = parseInt(document.getElementById('filterBudget').value);
+  const sort = document.getElementById('filterSort').value;
+
+  let filtered = hospitals.filter(h => {
+    if (spec !== 'all' && !h.specialties.includes(spec)) return false;
+    if (avail === 'open' && h.status !== 'open') return false;
+    if (h.rating < minRating) return false;
+    if (h.minFee > budget) return false;
+    return true;
+  });
+
+  if (sort === 'rating') filtered.sort((a,b) => b.rating - a.rating);
+  else if (sort === 'price-low') filtered.sort((a,b) => a.minFee - b.minFee);
+  else if (sort === 'price-high') filtered.sort((a,b) => b.minFee - a.minFee);
+  else filtered.sort((a,b) => parseFloat(a.distance) - parseFloat(b.distance));
+
+  renderAllHospitals(filtered);
+}
+
+function updateBudget(val) {
+  document.getElementById('budgetVal').textContent = val;
+}
+
+function resetFilters() {
+  document.getElementById('filterSpecialty').value = 'all';
+  document.getElementById('filterAvail').value = 'all';
+  document.getElementById('filterRating').value = '0';
+  document.getElementById('filterBudget').value = '500';
+  document.getElementById('budgetVal').textContent = '500';
+  document.getElementById('filterSort').value = 'distance';
+  renderAllHospitals();
+}
+
+// ===== MODAL =====
+function openHospitalModal(idx) {
+  currentHospitalIndex = idx;
+  const h = hospitals[idx];
+  document.getElementById('modalHospitalName').textContent = h.name;
+  document.getElementById('modalHospitalMeta').innerHTML = `
+    <span>📍 ${h.address}</span> &nbsp;|&nbsp;
+    <span>📞 ${h.phone}</span> &nbsp;|&nbsp;
+    <span class="${h.status === 'open' ? 'badge-open' : 'badge-closed'}" style="font-weight:600">${h.status === 'open' ? '● Open Now' : '● Closed'}</span>`;
+  
+  const stars = h.rating.toFixed(1);
+  document.getElementById('modalHospitalBody').innerHTML = `
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:1.5rem">
+      <div style="background:var(--teal-pale);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--teal)">${h.rating}</div>
+        <div style="font-size:0.75rem;color:var(--mid)">Rating</div>
+      </div>
+      <div style="background:var(--teal-pale);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--teal)">${h.beds}</div>
+        <div style="font-size:0.75rem;color:var(--mid)">Beds</div>
+      </div>
+      <div style="background:var(--teal-pale);border-radius:12px;padding:14px;text-align:center">
+        <div style="font-family:'DM Serif Display',serif;font-size:1.8rem;color:var(--teal)">${h.doctors.length}</div>
+        <div style="font-size:0.75rem;color:var(--mid)">Doctors Listed</div>
+      </div>
+    </div>
+    <p style="font-size:0.9rem;color:var(--mid);line-height:1.6;margin-bottom:1.2rem">${h.desc}</p>
+    <div style="margin-bottom:1.2rem">
+      <strong style="font-size:0.85rem">Specialties</strong>
+      <div class="specialties" style="margin-top:8px">
+        ${h.specialties.map(s => `<span class="spec-tag">${s}</span>`).join('')}
+      </div>
+    </div>
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div style="font-size:0.85rem;color:var(--mid)">Consultation Fee: <strong style="color:var(--dark)">$${h.minFee}–$${h.maxFee}</strong></div>
+      <button class="btn btn-coral" onclick="closeModal('hospitalModal');openAppointmentModal(${idx})">Book Appointment →</button>
+    </div>`;
+
+  document.getElementById('hospitalModal').classList.add('open');
+}
+
+function openAppointmentModal(idx) {
+  currentHospitalIndex = idx;
+  const h = hospitals[idx];
+  selectedDoctor = null; selectedDate = null; selectedTime = null;
+  document.getElementById('apptHospitalName').textContent = h.name;
+  document.getElementById('bookingSuccess').classList.remove('show');
+  document.getElementById('bookingForm').style.display = 'block';
+
+  // Doctors
+  document.getElementById('doctorList').innerHTML = h.doctors.map((d, di) => `
+    <div class="doctor-card" id="doc-${di}" onclick="selectDoctor(${di})">
+      <div class="doctor-avatar">${d.emoji}</div>
+      <div class="doctor-info">
+        <h4>${d.name}</h4>
+        <div class="spec">${d.spec}</div>
+        <div class="avail">Available: ${d.avail}</div>
+      </div>
+      <div class="doctor-fee">
+        <div class="fee">$${d.fee}</div>
+        <div class="exp">${d.exp} exp.</div>
+      </div>
+    </div>`).join('');
+
+  // Dates
+  const dateGrid = document.getElementById('dateGrid');
+  const days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+  dateGrid.innerHTML = '';
+  for (let i = 0; i < 7; i++) {
+    const d = new Date();
+    d.setDate(d.getDate() + i);
+    dateGrid.innerHTML += `
+      <div class="date-slot" id="date-${i}" onclick="selectDate(${i}, this)">
+        <div class="day">${days[d.getDay()]}</div>
+        <div class="num">${d.getDate()}</div>
+        <div class="day">${months[d.getMonth()]}</div>
+      </div>`;
+  }
+
+  // Times
+  const times = ['9:00 AM','9:30 AM','10:00 AM','10:30 AM','11:00 AM','11:30 AM',
+                  '2:00 PM','2:30 PM','3:00 PM','3:30 PM','4:00 PM','4:30 PM','5:00 PM'];
+  const unavail = [1, 4, 8];
+  document.getElementById('timeGrid').innerHTML = times.map((t, ti) =>
+    `<div class="time-slot${unavail.includes(ti) ? ' unavail' : ''}" id="time-${ti}" ${!unavail.includes(ti) ? `onclick="selectTime(${ti}, this)"` : ''}>${t}</div>`
+  ).join('');
+
+  document.getElementById('appointmentModal').classList.add('open');
+}
+
+function selectDoctor(di) {
+  selectedDoctor = di;
+  document.querySelectorAll('.doctor-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('doc-' + di).classList.add('selected');
+}
+
+function selectDate(di, el) {
+  selectedDate = di;
+  document.querySelectorAll('.date-slot').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function selectTime(ti, el) {
+  selectedTime = ti;
+  document.querySelectorAll('.time-slot:not(.unavail)').forEach(s => s.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function confirmBooking() {
+  const name = document.getElementById('patientName').value;
+  if (!selectedDoctor && selectedDoctor !== 0) { showToast('Please select a doctor'); return; }
+  if (!selectedDate && selectedDate !== 0) { showToast('Please select a date'); return; }
+  if (!selectedTime && selectedTime !== 0) { showToast('Please select a time slot'); return; }
+  document.getElementById('bookingForm').style.display = 'none';
+  document.getElementById('bookingSuccess').classList.add('show');
+}
+
+function closeModal(id) {
+  document.getElementById(id).classList.remove('open');
+}
+
+// ===== DOCTOR REG =====
+let currentRegStep = 1;
+
+function regNext(step) {
+  document.getElementById('regStep' + currentRegStep).style.display = 'none';
+  if (step <= 4) document.getElementById('regStep' + step).style.display = 'block';
+  
+  for (let i = 1; i <= 4; i++) {
+    const circle = document.getElementById('step' + i + '-circle');
+    circle.classList.remove('done','current');
+    if (i < step) circle.classList.add('done');
+    else if (i === step) circle.classList.add('current');
+  }
+  currentRegStep = step;
+}
+
+function initSchedule() {
+  currentRegStep = 1;
+  document.getElementById('regSuccess').classList.remove('show');
+  for (let i = 1; i <= 4; i++) {
+    const el = document.getElementById('regStep' + i);
+    if (el) el.style.display = i === 1 ? 'block' : 'none';
+    const circle = document.getElementById('step' + i + '-circle');
+    circle.classList.remove('done','current');
+    if (i === 1) circle.classList.add('current');
+  }
+
+  const days = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+  document.getElementById('schedDays').innerHTML = `
+    <label style="font-weight:600;font-size:0.85rem;color:var(--mid);margin-bottom:8px;display:block">Available Days</label>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      ${days.map(d => `
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer;padding:7px 14px;border:1.5px solid var(--border);border-radius:8px;font-size:0.85rem;font-weight:500;transition:all 0.2s" id="day-${d}">
+          <input type="checkbox" style="accent-color:var(--teal)" onchange="toggleDay('day-${d}', this)"> ${d}
+        </label>`).join('')}
+    </div>`;
+}
+
+function toggleDay(id, cb) {
+  const el = document.getElementById(id);
+  if (cb.checked) { el.style.borderColor = 'var(--teal)'; el.style.background = 'var(--teal-pale)'; el.style.color = 'var(--teal)'; }
+  else { el.style.borderColor = 'var(--border)'; el.style.background = ''; el.style.color = ''; }
+}
+
+function submitDoctorReg() {
+  document.getElementById('regStep4').style.display = 'none';
+  document.getElementById('regSuccess').classList.add('show');
+  document.getElementById('step4-circle').classList.remove('current');
+  document.getElementById('step4-circle').classList.add('done');
+}
+
+// ===== AUTH =====
+function switchAuth(btn, type) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+function fakeLogin() {
+  closeModal('loginModal');
+  showToast('Welcome back! Signed in successfully ✓');
+  showPage('home');
+}
+
+// ===== SEARCH =====
+function searchAndGo() {
+  const q = document.getElementById('heroSearch').value.toLowerCase();
+  showPage('hospitals');
+  if (q) {
+    const filtered = hospitals.filter(h =>
+      h.name.toLowerCase().includes(q) ||
+      h.specialties.some(s => s.toLowerCase().includes(q)) ||
+      h.address.toLowerCase().includes(q)
+    );
+    renderAllHospitals(filtered.length ? filtered : hospitals);
+    if (!filtered.length) showToast('No exact matches — showing all hospitals');
+  }
+}
+
+// ===== TOAST =====
+function showToast(msg, dur = 3000) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), dur);
+}
+
+// ===== INIT =====
+renderHomeHospitals();
+
+// Close modals on overlay click
+document.querySelectorAll('.modal-overlay').forEach(overlay => {
+  overlay.addEventListener('click', e => {
+    if (e.target === overlay) overlay.classList.remove('open');
+  });
+});
+
+// Enter key on search
+document.getElementById('heroSearch').addEventListener('keydown', e => {
+  if (e.key === 'Enter') searchAndGo();
+});
+</script>
+</body>
+</html>
